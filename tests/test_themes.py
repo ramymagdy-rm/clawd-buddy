@@ -83,7 +83,7 @@ class TestHelpers:
 _COSTUME_KEYS = {"traffic", "bands", "ears", "ear", "ear_tip", "ear_inner",
                  "hair", "hair_style", "headband", "mane", "cape", "emblem",
                  "web", "goggles", "mask", "eye", "nose", "whiskers", "beak",
-                 "blush", "accent"}
+                 "blush", "fists", "arm_width", "accent"}
 _COLOUR_KEYS = ("ear", "ear_tip", "ear_inner", "hair", "headband", "mane",
                 "cape", "web", "mask", "eye", "nose", "whiskers", "beak",
                 "accent")
@@ -168,6 +168,10 @@ class TestCostumes:
         if g is not None:
             assert _is_rgb(g["rim"]) and _is_rgb(g["lens"])
             assert g.get("strap") is None or _is_rgb(g["strap"])
+        # Fists are a size, as a multiple of the arm's width: bigger than
+        # the arm, but not so big they leave the window.
+        assert 1 < c.get("fists", 1.5) <= 3, name
+        assert 1 < c.get("arm_width", 1.5) <= 2, name
 
     @pytest.mark.parametrize("name", list(themes_mod.COSTUMES))
     def test_bands_are_fractions_and_colours(self, name):

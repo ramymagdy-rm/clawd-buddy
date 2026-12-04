@@ -117,6 +117,68 @@ class TestCostumes:
         assert strip_pixels("dark") == 0
         assert strip_pixels(theme) > 20
 
+    def test_hulk_has_big_fists(self, clock, monkeypatch):
+        # The `fists` part paints a big round hand on each arm, so Hulk
+        # shows more arm colour than he would with plain nub arms.
+        from clawd_buddy.ui import themes
+
+        def limb_pixels(costume):
+            monkeypatch.setitem(themes.COSTUMES, "hulk", costume)
+            surf = pygame.Surface((drawing.WIN_W, drawing.WIN_H),
+                                  pygame.SRCALPHA)
+            st = buddy_state.BuddyState(theme_name="hulk", sound_pack="off",
+                                        clock=clock)
+            drawing.BuddyRenderer().draw(surf, 1000.0, st, blink=False)
+            limb = (*st.theme["limb"], 255)
+            return pygame.mask.from_threshold(surf, limb,
+                                              (1, 1, 1, 255)).count()
+
+        hulk = themes.costume("hulk")
+        assert hulk.get("fists", 1) > 1
+        plain = {k: v for k, v in hulk.items() if k != "fists"}
+        assert limb_pixels(hulk) > limb_pixels(plain) * 1.5
+
+    def test_hulk_has_wide_arms(self, clock, monkeypatch):
+        from clawd_buddy.ui import themes
+
+        def limb_pixels(costume):
+            monkeypatch.setitem(themes.COSTUMES, "hulk", costume)
+            surf = pygame.Surface((drawing.WIN_W, drawing.WIN_H),
+                                  pygame.SRCALPHA)
+            st = buddy_state.BuddyState(theme_name="hulk", sound_pack="off",
+                                        clock=clock)
+            drawing.BuddyRenderer().draw(surf, 1000.0, st, blink=False)
+            limb = (*st.theme["limb"], 255)
+            return pygame.mask.from_threshold(surf, limb,
+                                              (1, 1, 1, 255)).count()
+
+        hulk = themes.costume("hulk")
+        assert hulk.get("arm_width", 1) > 1
+        plain = {k: v for k, v in hulk.items() if k != "arm_width"}
+        assert limb_pixels(hulk) > limb_pixels(plain)
+
+    def test_fist_sits_at_the_end_of_the_arm(self):
+        surf = pygame.Surface((drawing.WIN_W, drawing.WIN_H), pygame.SRCALPHA)
+        pen = drawing._Pen(surf)
+        # An arm ending at (100, 100), pointing straight right.
+        drawing._draw_fist(pen, (76, 146, 48), 100, 100, 1.0, 0.0, 7)
+        box = pen.dirty
+        # 2r across the knuckles, a little shorter along the arm.
+        assert box.h == pytest.approx(14, abs=1)
+        assert 10 <= box.w < box.h
+        # Pushed out along the arm, so it caps the end instead of
+        # sitting on it.
+        assert box.centerx > 100
+
+    def test_fist_is_a_rounded_square(self):
+        # Squarer than a circle (which fills pi/4 of its bounding box),
+        # but with its corners rounded off.
+        surf = pygame.Surface((drawing.WIN_W, drawing.WIN_H), pygame.SRCALPHA)
+        pts = drawing._fist_outline(100, 100, 1.0, 0.0, 40, 40)
+        pygame.draw.polygon(surf, (76, 146, 48), pts)
+        filled = pygame.mask.from_surface(surf).count() / (80 * 80)
+        assert math.pi / 4 + 0.05 < filled < 0.97
+
     def test_costumes_draw_in_every_mode(self, surface, state):
         from clawd_buddy.ui.themes import CHARACTER_THEMES
         for name in CHARACTER_THEMES:
