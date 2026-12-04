@@ -36,7 +36,7 @@ Each wears a costume on top of its colours.
 | `dory` | Royal-blue tang with a black marking and yellow fins |
 | `batman` | Charcoal cowl with pointed ears and a yellow bat emblem |
 | `ironman` | Red armour, gold faceplate, glowing eyes and an arc reactor |
-| `hulk` | Green, with a black spiky fringe and purple shorts |
+| `hulk` | Green, with a black spiky fringe, wide arms, big fists and purple shorts |
 | `spiderman` | Red mask with a black web and blue arms |
 | `captain` | Blue, red gloves and boots, a star shield on the forehead |
 | `pikachu` | Electric yellow, black-tipped ears and red cheeks |

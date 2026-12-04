@@ -614,7 +614,7 @@ class BuddyRenderer:
         if cos.get("mane"):
             _draw_mane(pen, cos["mane"], body_x, body_y, bw, bh)
         self._draw_feet(pen, th, cx + pose["sway"], feet_y)
-        self._draw_arms(pen, th, body_x, body_y, bw, bh, pose)
+        self._draw_arms(pen, th, body_x, body_y, bw, bh, pose, cos)
         if cos.get("ears"):
             _draw_ears(pen, cos, body_x, body_y, bw)
         self._draw_body(pen, th, pal, body_x, body_y, bw, bh, cos)
@@ -742,14 +742,20 @@ class BuddyRenderer:
         for dx in (-16, 16):
             pen.rrect(th["shoe"], cx + dx - 9, feet_y - 9, 18, 9, 4.5)
 
-    def _draw_arms(self, pen, th, bx, by, bw, bh, pose):
+    def _draw_arms(self, pen, th, bx, by, bw, bh, pose, cos=None):
         length, thick = 17, 9
+        cos = cos or {}
+        fist = cos.get("fists")
+        arm = thick * cos.get("arm_width", 1)
         py = by + bh * 0.58
         for side, ang in ((-1, pose["arm_l"]), (1, pose["arm_r"])):
             px = bx + 3 if side < 0 else bx + bw - 3
-            ex = px + side * math.sin(ang) * length
-            ey = py + math.cos(ang) * length
-            pen.capsule(th["limb"], px, py, ex, ey, thick)
+            dx, dy = side * math.sin(ang), math.cos(ang)
+            ex, ey = px + dx * length, py + dy * length
+            pen.capsule(th["limb"], px, py, ex, ey, arm)
+            if fist:
+                _draw_fist(pen, th["limb"], ex, ey, dx, dy,
+                           thick / 2 * fist)
 
     def _draw_body(self, pen, th, pal, bx, by, bw, bh, cos=None):
         cos = cos or {}
@@ -1271,6 +1277,39 @@ def _draw_mask(pen, color, cx, gy):
     for side in (-1, 1):
         pen.polygon(color, _ellipse_pts(cx + side * 13.5, gy + 1, 10, 8,
                                         side * 0.5))
+
+
+def _fist_outline(cx, cy, dx, dy, a, b, n=40):
+    """A squircle (a square with rounded sides and corners) centred on
+    (cx, cy): `a` half its length along the unit vector (dx, dy), `b`
+    half its width across it."""
+    nx, ny = -dy, dx
+    e = 2 / 3.6  # superellipse exponent 3.6: square-ish, still curved
+    pts = []
+    for i in range(n):
+        th = 2 * math.pi * i / n
+        c, s = math.cos(th), math.sin(th)
+        u = a * math.copysign(abs(c) ** e, c)
+        v = b * math.copysign(abs(s) ** e, s)
+        pts.append((cx + dx * u + nx * v, cy + dy * u + ny * v))
+    return pts
+
+
+def _draw_fist(pen, color, x, y, dx, dy, r):
+    """A big fist on an arm that ends at (x, y) and points along the
+    unit vector (dx, dy): a rounded square `2r` across the knuckles and
+    a little shorter along the arm, with three darker creases across
+    its far end that split it into four fingers."""
+    a, b = r * 0.88, r
+    cx, cy = x + dx * a * 0.5, y + dy * a * 0.5
+    pen.polygon(color, _fist_outline(cx, cy, dx, dy, a, b))
+    crease = _mix(color, (0, 0, 0), 0.3)
+    nx, ny = -dy, dx  # across the arm
+    for k in (-0.5, 0.0, 0.5):
+        kx, ky = cx + nx * b * k, cy + ny * b * k
+        pen.capsule(crease, kx + dx * a * 0.4, ky + dy * a * 0.4,
+                    kx + dx * a * 0.82, ky + dy * a * 0.82,
+                    max(1.0, r * 0.13))
 
 
 def _draw_nose(pen, color, x, y):

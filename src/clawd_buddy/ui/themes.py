@@ -433,6 +433,10 @@ _BLACK, _WHITE = (16, 16, 20), (255, 255, 255)
 #            "ear_inner" (pointy, round, long, wide) colour.
 #   mane     colour of a shaggy mane behind the head.
 #   cape     colour of a cape behind the body.
+#   arm_width wider arms, as a multiple of the usual width.
+#   fists    big fists at the ends of the arms, their width as a
+#            multiple of the usual arm width (Hulk's 2.5 makes each
+#            about a quarter of the body's width, as in the comics).
 #   hair     colour of the hair over the head, in "hair_style":
 #            "spiky" (default), "long", "very_long", "bob" or "braid"
 #            (swept back into a braid over the shoulder).
@@ -479,6 +483,8 @@ COSTUMES = {
         "traffic": False,
         "accent": (112, 58, 150),
         "hair": (22, 22, 26),
+        "fists": 2.5,
+        "arm_width": 1.5,
     },
     "spiderman": {
         "traffic": False,

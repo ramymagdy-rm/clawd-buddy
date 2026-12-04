@@ -4,6 +4,20 @@ All notable changes to Clawd Buddy will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.28] - 2026-12-04
+
+### Changed
+
+- **Hulk has big fists and wide arms.** The Hulk theme's hands used to
+  be the same small rounded nubs as every other theme's. They are now
+  big, rounded-square fists with three knuckle creases, in every pose.
+  Each is about a quarter of the body's width (2.5 times the usual
+  arm's), close to how the comics draw his fists against his torso.
+  His arms are half as wide again as before. Both come from new
+  costume parts, `fists` and `arm_width`, so any character can have
+  them. Code: `_draw_fist` and `_draw_arms` in `ui/drawing.py`. Tests:
+  `tests/test_drawing.py`, `tests/test_themes.py`.
+
 ## [0.1.27] - 2026-11-05
 
 ### Changed
